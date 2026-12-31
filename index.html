@@ -187,6 +187,7 @@ function escHtml(s){
   return String(s == null ? "" : s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;").replace(/'/g, "&#39;");
 }
 function plural(n, word) { return n + " " + word + (n === 1 ? "" : "s"); }
+function numWord(n) { return NUM[n] || String(n); }   /* in words up to twelve, in digits beyond */
 
 function formatAuthors(authors){
   if(!authors||authors.length===0)return "Authors not available";
@@ -397,10 +398,10 @@ function drawTabs() {
   const inTab = journalsOfTab();
   if (state.tab === "all") {
     $("sec").textContent = "All journals: the latest articles, journal by journal";
-    $("cap").innerHTML = "<b>The long list, to browse.</b> " + escHtml(NUM[inTab.length] + " journals in communication, media studies and digital culture. Use the filters to narrow the list by journal and by access, and Show to change what is read. Each title opens the article on the publisher's page.");
+    $("cap").innerHTML = "<b>The long list, to browse.</b> " + escHtml(numWord(inTab.length) + " journals in communication, media studies and digital culture. Use the filters to narrow the list by journal and by access, and Show to change what is read. Each title opens the article on the publisher's page.");
   } else {
     const g = groupOf(state.tab);
-    $("sec").textContent = g.name + ": " + NUM[inTab.length].toLowerCase() + " " + (inTab.length === 1 ? "journal" : "journals");
+    $("sec").textContent = g.name + ": " + numWord(inTab.length).toLowerCase() + " " + (inTab.length === 1 ? "journal" : "journals");
     $("cap").textContent = (inTab.length === 1 ? inTab[0].name + ". " : "") + g.note;
   }
 }
