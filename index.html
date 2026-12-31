@@ -114,7 +114,7 @@ a.doi { overflow-wrap: anywhere; }
     </div>
     <div class="count" id="count"></div>
     <div class="card" id="cards"></div>
-    <p class="foot">Read from Crossref (api.crossref.org) and OpenAlex (api.openalex.org) each time the page opens. Titles and DOI links open the publisher's page. Abstracts are cut at 320 characters. Book reviews and book notes are left out. A date range shows up to 50 articles for each journal.</p>
+    <p class="foot">Read from Crossref (api.crossref.org) and OpenAlex (api.openalex.org) each time the page opens. Titles and DOI links open the publisher's page. Find it opens the article in LSE Library Search, through the UAL library, or on Google Scholar, which can take a few days to list a new article. Abstracts are cut at 320 characters. Book reviews and book notes are left out. A date range shows up to 50 articles for each journal.</p>
   </section>
 </div>
 
@@ -166,6 +166,18 @@ const SHOW = [
   { key: "7d", label: "Last 7 days", days: 7 },
   { key: "30d", label: "Last 30 days", days: 30 },
   { key: "dates", label: "Dates" },
+];
+
+/* Find it: ways to the full text of an article, each built from its DOI.
+   LSE opens the article in LSE Library Search. UAL opens it through the link service of the UAL library.
+   Google Scholar is for any reader: it shows the links of the libraries chosen in its settings, and can take a few days to list a new article. */
+const FIND = [
+  { label: "LSE", title: "Open this article in LSE Library Search",
+    url: function (doi) { return "https://librarysearch.lse.ac.uk/nde/openurl?vid=44LSE_INST:44LSE_VU1NDE&institution=44LSE_INST&id=doi:" + encodeURIComponent(doi); } },
+  { label: "UAL", title: "Open this article through the UAL library",
+    url: function (doi) { return "https://bt2ha9xt3y.search.serialssolutions.com/?id=doi:" + encodeURIComponent(doi); } },
+  { label: "Google Scholar", title: "Look this article up on Google Scholar",
+    url: function (doi) { return "https://scholar.google.com/scholar?q=" + encodeURIComponent(doi); } },
 ];
 
 const TABS = [{ id: "all", html: 'All<span class="wide"> journals</span>' }].concat(GROUPS.map(function (g) { return { id: g.id, html: g.tab }; }));
@@ -410,7 +422,7 @@ function drawTabs() {
   const inTab = journalsOfTab();
   if (state.tab === "all") {
     $("sec").textContent = "All journals: the latest articles, journal by journal";
-    $("cap").innerHTML = "<b>The long list, to browse.</b> " + escHtml(numWord(inTab.length) + " journals in communication, media studies and digital culture. Use the filters to narrow the list by journal and by access, and Show to change what is read. Each title opens the article on the publisher's page.");
+    $("cap").innerHTML = "<b>The long list, to browse.</b> " + escHtml(numWord(inTab.length) + " journals in communication, media studies and digital culture. Use the filters to narrow the list by journal and by access, and Show to change what is read. Each title opens the article on the publisher's page, and Find it opens it through the LSE or UAL library or on Google Scholar.");
   } else {
     const g = groupOf(state.tab);
     $("sec").textContent = g.name + ": " + numWord(inTab.length).toLowerCase() + " " + (inTab.length === 1 ? "journal" : "journals");
@@ -438,6 +450,15 @@ function noteRow(text) { return '<tr><td colspan="3"><div class="sub">' + escHtm
 function gnote(text) { return '<span class="gnote">' + escHtml(text) + '</span>'; }
 function message(text) { return '<div class="empty">' + escHtml(text) + '</div>'; }
 
+/* The line Find it of an article. Without a DOI, only Google Scholar, by title. */
+function findLine(a) {
+  const link = function (href, label, title) { return '<a class="lnk" href="' + escHtml(href) + '" title="' + escHtml(title) + '" target="_blank" rel="noopener">' + label + '</a>'; };
+  const links = a.doi
+    ? FIND.map(function (f) { return link(f.url(a.doi), f.label, f.title); })
+    : [link("https://scholar.google.com/scholar?q=" + encodeURIComponent('"' + a.title + '"'), "Google Scholar", "Look this article up on Google Scholar")];
+  return "Find it: " + links.join(" · ");
+}
+
 /* One article. named: the journal is written in the line, for the lists that are not grouped by journal. */
 function articleRow(a, named) {
   const j = a.journal;
@@ -453,11 +474,13 @@ function articleRow(a, named) {
   let ref = named ? '<div>' + escHtml(j.name) + '</div>' : "";
   issue.forEach(function (text, i) { ref += '<div' + (named || i ? ' class="sub"' : '') + '>' + escHtml(text) + '</div>'; });
   if (doi) ref += '<div class="sub">' + doi + '</div>';
+  ref += '<div class="sub">' + findLine(a) + '</div>';
 
   return '<tr>' +
     '<td><div class="main">' + title + '</div><div class="sub">' + escHtml(formatAuthors(a.authors)) + '</div>' + abs +
       (named || issue.length ? '<div class="sub only-narrow">' + escHtml((named ? [j.abbr] : []).concat(issue).join(" · ")) + '</div>' : '') +
-      (doi ? '<div class="sub only-narrow">' + doi + '</div>' : '') + '</td>' +
+      (doi ? '<div class="sub only-narrow">' + doi + '</div>' : '') +
+      '<div class="sub only-narrow">' + findLine(a) + '</div></td>' +
     '<td class="c-ref">' + ref + '</td>' +
     '<td class="c-date">' + (date ? '<div>' + escHtml(date) + '</div>' : '') + (a.isOA ? '<div class="sub"><span class="tag">Open access</span></div>' : '') + '</td>' +
     '</tr>';
