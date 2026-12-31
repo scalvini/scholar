@@ -4,93 +4,137 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Weekly Scholar Summary</title>
-<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,600;0,700;1,400&family=Source+Sans+3:wght@300;400;600&display=swap" rel="stylesheet">
 <style>
-  :root{--bg:#FAFAF7;--text:#1a1a1a;--accent:#8B2500;--muted:#666;--border:#d4d0c8;--card:#fff;--link:#2E5090;}
-  *{margin:0;padding:0;box-sizing:border-box;}
-  body{font-family:'Source Sans 3',sans-serif;background:var(--bg);color:var(--text);line-height:1.6;}
-  .container{max-width:860px;margin:0 auto;padding:32px 20px 48px;}
-  header{border-bottom:3px solid var(--text);padding-bottom:14px;margin-bottom:8px;}
-  header h1{font-family:'Cormorant Garamond',serif;font-size:2.2rem;font-weight:700;letter-spacing:-0.02em;line-height:1.15;}
-  .subtitle{font-size:0.92rem;color:var(--muted);margin-top:5px;font-weight:300;}
-  .controls{display:flex;flex-wrap:wrap;align-items:center;gap:12px;padding:12px 0;border-bottom:1px solid var(--border);margin-bottom:12px;}
-  .controls label{font-size:0.82rem;color:var(--muted);display:flex;align-items:center;gap:6px;}
-  .controls input[type=date],.controls select{padding:4px 8px;border:1px solid var(--border);border-radius:3px;font-size:0.82rem;background:#fff;font-family:inherit;}
-  .controls input[type=checkbox]{margin:0;}
-  .btn{padding:6px 18px;background:var(--text);color:#fff;border:none;border-radius:3px;font-size:0.82rem;font-weight:600;cursor:pointer;letter-spacing:0.04em;}
-  .btn:disabled{background:#999;cursor:wait;}.btn:hover:not(:disabled){background:#333;}
-  .count{font-size:0.78rem;color:var(--muted);margin-left:4px;}
-  .date-filter{display:flex;flex-wrap:wrap;align-items:center;gap:10px;padding:0 0 8px;font-size:0.8rem;color:var(--muted);}
-  .date-filter.hidden{display:none;}
-  .nav{display:flex;flex-wrap:wrap;gap:6px;padding:12px 0 16px;border-bottom:1px solid var(--border);margin-bottom:28px;align-items:center;}
-  .nav a{font-size:0.72rem;font-weight:600;text-transform:uppercase;letter-spacing:0.08em;padding:4px 10px;border-radius:2px;color:#fff;text-decoration:none;transition:opacity 0.2s;}
-  .nav a:hover{opacity:0.8;}
-  .nav-sep{font-size:0.6rem;color:var(--muted);align-self:center;margin:0 2px;letter-spacing:0.05em;text-transform:uppercase;font-weight:600;}
-  .group-header{font-family:'Cormorant Garamond',serif;font-size:1.15rem;font-weight:700;text-transform:uppercase;letter-spacing:0.06em;margin:32px 0 6px;padding:10px 0 8px;border-top:2px solid var(--text);display:flex;align-items:center;gap:10px;}
-  .group-header:first-child{margin-top:0;border-top:none;}
-  .group-dot{width:10px;height:10px;border-radius:50%;display:inline-block;}
-  .group-note{font-size:0.78rem;color:var(--muted);font-style:italic;margin-bottom:16px;font-family:'Source Sans 3',sans-serif;font-weight:400;text-transform:none;letter-spacing:0;}
-  .journal-section{margin-bottom:36px;scroll-margin-top:20px;}
-  .journal-header{display:flex;align-items:center;gap:10px;margin-bottom:12px;}
-  .journal-tag{font-size:0.68rem;font-weight:700;text-transform:uppercase;letter-spacing:0.1em;padding:3px 10px;border-radius:2px;color:#fff;}
-  .journal-name{font-family:'Cormorant Garamond',serif;font-size:1.35rem;font-weight:700;}
-  .loading{padding:20px;color:var(--muted);font-size:0.85rem;font-style:italic;}
-  .error-box{padding:14px;background:#FFF3F0;border:1px solid #E8CCCC;border-radius:4px;font-size:0.85rem;color:var(--accent);}
-  .empty{padding:14px;color:var(--muted);font-size:0.85rem;font-style:italic;}
-  .card{background:var(--card);border:1px solid var(--border);border-left:4px solid var(--border);padding:14px 18px;margin-bottom:10px;transition:border-color 0.2s;}
-  .card:hover{border-left-color:var(--accent);}
-  .card-title{font-family:'Cormorant Garamond',serif;font-size:1.08rem;font-weight:600;line-height:1.35;margin-bottom:5px;}
-  .card-title a{color:var(--text);text-decoration:none;border-bottom:1px solid var(--border);}
-  .card-title a:hover{color:var(--accent);border-bottom-color:var(--accent);}
-  .card-authors{font-size:0.8rem;color:var(--muted);margin-bottom:6px;}
-  .card-abstract{font-size:0.83rem;color:#333;line-height:1.5;margin-bottom:6px;}
-  .card-meta{font-size:0.72rem;color:var(--accent);font-weight:600;display:flex;flex-wrap:wrap;gap:8px;align-items:center;}
-  .card-meta a{color:var(--link);text-decoration:none;font-size:0.7rem;}
-  .card-meta a:hover{text-decoration:underline;}
-  .footer{font-size:0.75rem;color:var(--muted);border-top:2px solid var(--text);padding-top:14px;margin-top:32px;line-height:1.7;}
-  @media(max-width:600px){.container{padding:24px 14px 36px;}header h1{font-size:1.7rem;}.journal-name{font-size:1.15rem;}.card-title{font-size:1rem;}.controls{gap:8px;}.nav a{font-size:0.65rem;padding:3px 7px;}.group-header{font-size:1rem;}}
+/* Same look as the Flight scan and Train scan pages: serif title, underlined tabs, white bordered cards, grey captions, blue shading for what is chosen. */
+:root {
+  color-scheme: light;
+  --bg: #f8f8f7; --card: #fff; --line: #e9e8e4; --ink: #1a1a19; --muted: #73726c;
+  --b1: #9fc2f5; --b2: #b3cff7; --b3: #c5daf9; --b4: #d6e5fb; --b5: #e7f0fd;
+  --serif: "Tiempos Text", "Iowan Old Style", Charter, Georgia, "Times New Roman", serif;
+  --sans: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+}
+* { box-sizing: border-box; margin: 0; padding: 0; }
+[hidden] { display: none !important; }
+body { font-family: var(--sans); font-size: 13px; line-height: 1.45; color: var(--ink); background: var(--bg); -webkit-text-size-adjust: 100%; }
+.wrap { max-width: 1040px; margin: 0 auto; padding: 28px 20px 56px; }
+h1.title { font-family: var(--serif); font-size: 24px; font-weight: 400; letter-spacing: -0.01em; margin-bottom: 10px; }
+.mast { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px 16px; margin-bottom: 10px; }
+.mast h1.title { margin-bottom: 0; }
+.lead { font-size: 14px; margin-bottom: 6px; }
+.lead b, .count b { font-weight: 650; }
+.note { font-size: 12px; color: var(--muted); }
+.notice { font-size: 12px; color: #6b4a12; background: #fdf3e2; border: 1px solid #f1dfbd; border-radius: 8px; padding: 8px 12px; margin-top: 12px; }
+.tabs { display: flex; gap: 4px; border-bottom: 1px solid var(--line); margin: 18px 0 22px; overflow-x: auto; }
+.tab { appearance: none; -webkit-appearance: none; background: none; border: 0; border-bottom: 2px solid transparent; margin-bottom: -1px; padding: 9px 12px 10px; font: inherit; font-size: 13.5px; color: var(--muted); cursor: pointer; white-space: nowrap; }
+.tab:hover { color: var(--ink); }
+.tab[aria-selected="true"] { color: var(--ink); font-weight: 500; border-bottom-color: var(--ink); }
+h2.sec { font-size: 14.5px; font-weight: 550; margin-bottom: 6px; }
+.cap { font-size: 12px; color: var(--muted); margin-bottom: 14px; }
+.filters { display: grid; gap: 7px; margin-bottom: 14px; }
+.frow { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; }
+.flabel { font-size: 12px; color: var(--muted); min-width: 62px; }
+.chips { display: flex; flex-wrap: wrap; gap: 6px; }
+.chip-btn { font: inherit; font-size: 12px; padding: 4px 10px; border-radius: 6px; border: 1px solid var(--line); background: var(--card); color: var(--muted); cursor: pointer; }
+.chip-btn:hover { color: var(--ink); }
+.chip-btn.active { background: var(--b4); border-color: var(--b2); color: var(--ink); }
+.frow select { font: inherit; font-size: 12px; padding: 4px 8px; border-radius: 6px; border: 1px solid var(--line); background: var(--card); color: var(--ink); }
+.count { font-size: 12px; color: var(--muted); margin-bottom: 8px; }
+.card { background: var(--card); border: 1px solid var(--line); border-radius: 10px; padding: 4px 14px 6px; }
+table.list { width: 100%; border-collapse: collapse; }
+table.list th { text-align: left; font-size: 11.5px; font-weight: 400; color: var(--muted); padding: 12px 10px 7px 0; border-bottom: 1px solid var(--line); }
+table.list td { vertical-align: top; padding: 10px 10px 10px 0; border-bottom: 1px solid var(--line); }
+table.list tbody tr:last-child td { border-bottom: 0; }
+table.list th:last-child, table.list td:last-child { padding-right: 0; }
+table.list tr.group td { font-size: 13px; font-weight: 550; padding: 10px 0 8px; }
+.main { font-weight: 500; }
+.sub { font-size: 12px; color: var(--muted); margin-top: 2px; }
+a.lnk, button.lnk { font: inherit; font-size: 12px; color: var(--muted); text-decoration: underline; text-underline-offset: 2px; background: none; border: 0; cursor: pointer; padding: 0; }
+a.lnk:hover, button.lnk:hover { color: var(--ink); }
+.tag { display: inline-block; font-size: 11.5px; padding: 1px 7px; border-radius: 5px; background: var(--b5); color: var(--ink); }
+.only-narrow { display: none; }
+.empty { padding: 26px 8px; text-align: center; color: var(--muted); font-size: 13px; line-height: 1.6; }
+.foot { font-size: 12px; color: var(--muted); margin-top: 16px; }
+@media (max-width: 600px) {
+  .wrap { padding: 20px 14px 40px; }
+  .wide { display: none; }
+  .tabs { flex-wrap: wrap; }
+  .tab { padding: 9px 9px 10px; }
+  .only-narrow { display: block; }
+  .card { padding: 2px 10px 4px; }
+}
+/* Only on this page: the columns of the list, the abstracts, and the dates to choose. */
+.c-ref { width: 22%; }
+.c-date { width: 13%; white-space: nowrap; }
+.main a { color: inherit; text-decoration: none; }
+.main a:hover { text-decoration: underline; text-underline-offset: 2px; }
+.abs { font-size: 12.5px; line-height: 1.5; color: #55544f; margin-top: 5px; }
+.gnote { font-size: 12px; font-weight: 400; color: var(--muted); margin-left: 8px; }
+a.doi { overflow-wrap: anywhere; }
+.frow label { display: inline-flex; align-items: center; gap: 6px; font-size: 12px; color: var(--muted); }
+.frow input[type=date] { font: inherit; font-size: 12px; padding: 3px 8px; border-radius: 6px; border: 1px solid var(--line); background: var(--card); color: var(--ink); }
+.tab:focus-visible, .chip-btn:focus-visible, .lnk:focus-visible, .main a:focus-visible, .frow select:focus-visible, .frow input:focus-visible { outline: 2px solid var(--ink); outline-offset: 2px; }
+@media (max-width: 600px) {
+  .c-ref { display: none; }
+  .c-date { width: 27%; white-space: normal; }
+}
 </style>
 </head>
 <body>
-<div class="container">
-  <header>
-    <h1>Weekly Publications Summary</h1>
-    <div class="subtitle">Communication, Media Studies &amp; Digital Culture</div>
-  </header>
-  <div class="controls">
-    <label>Show latest
-      <select id="numArticles">
-        <option value="5">5</option>
-        <option value="10" selected>10</option>
-        <option value="15">15</option>
-        <option value="20">20</option>
-      </select>
-      per journal
-    </label>
-    <label><input type="checkbox" id="useDateFilter" onchange="toggleDateFilter()"> Filter by date</label>
-    <button class="btn" id="fetchBtn" onclick="fetchAll()">Fetch</button>
-    <span class="count" id="totalCount"></span>
+<div class="wrap">
+  <div class="mast">
+    <h1 class="title">Weekly Publications Summary</h1>
   </div>
-  <div class="date-filter hidden" id="dateControls">
-    <label>From <input type="date" id="startDate"></label>
-    <label>To <input type="date" id="endDate"></label>
-  </div>
-  <div class="nav" id="navMenu"></div>
-  <div id="results"></div>
-  <div class="footer">
-    <strong>Data source:</strong> Crossref API (api.crossref.org). All DOI links resolve to publisher pages.<br>
-    <strong>Default mode:</strong> Shows the latest Online First articles per journal. Enable "Filter by date" for a specific date range.<br>
-    <strong>Abstracts:</strong> SAGE journals reliably include abstracts via Crossref. Taylor &amp; Francis journals are fetched via OpenAlex API (which includes abstracts). Oxford and USC use Crossref (abstracts may be missing).
-  </div>
+  <p class="lead" id="lead"></p>
+  <p class="note" id="note"></p>
+  <div class="notice" id="notice" role="status" hidden></div>
+
+  <div class="tabs" role="tablist" aria-label="Publishers" id="tabs"></div>
+
+  <section class="view" id="panel" role="tabpanel">
+    <h2 class="sec" id="sec"></h2>
+    <p class="cap" id="cap"></p>
+    <div class="filters">
+      <div class="frow" id="row-journal"><span class="flabel">Journal</span><div class="chips" id="f-journal"></div></div>
+      <div class="frow"><span class="flabel">Access</span><div class="chips" id="f-access"></div></div>
+      <div class="frow"><span class="flabel">Show</span><div class="chips" id="f-show"></div></div>
+      <div class="frow" id="row-dates" hidden>
+        <span class="flabel">Dates</span>
+        <label>From <input type="date" id="startDate"></label>
+        <label>to <input type="date" id="endDate"></label>
+        <button type="button" class="chip-btn" id="readDates">Read these dates</button>
+      </div>
+      <div class="frow"><span class="flabel">Abstracts</span><div class="chips" id="f-abstracts"></div></div>
+      <div class="frow"><span class="flabel">Sort by</span>
+        <select id="sort" aria-label="Sort by">
+          <option value="journal">Journal, newest first</option>
+          <option value="date">Date (newest first)</option>
+          <option value="title">Title A to Z</option>
+        </select>
+      </div>
+    </div>
+    <div class="count" id="count"></div>
+    <div class="card" id="cards"></div>
+    <p class="foot">Read from Crossref (api.crossref.org) and OpenAlex (api.openalex.org) each time the page opens. Titles and DOI links open the publisher's page. Abstracts are cut at 320 characters. Book reviews and book notes are left out. A date range shows up to 50 articles for each journal.</p>
+  </section>
 </div>
+
 <script>
+"use strict";
+
+/* ---------- what the page reads ---------- */
+/* The publishers, in the order of the tabs. note: what to expect from each of them. */
 const GROUPS = [
-  { id:"sage", name:"SAGE", color:"#2E5090", note:"Full abstracts, fast Crossref indexing, reliable OA detection" },
-  { id:"tf", name:"Taylor & Francis", color:"#6B4C8A", note:"ICS fetched via OpenAlex for abstracts. CSMC via Crossref (abstracts not available from T&F)." },
-  { id:"oup", name:"Oxford University Press", color:"#1A6B4E", note:"Good metadata but abstracts are hit or miss. These journals publish less frequently (bimonthly/quarterly)." },
-  { id:"usc", name:"USC Annenberg", color:"#7D6608", note:"Self-published, open access. May have limited Crossref coverage." },
+  { id: "sage", name: "SAGE", tab: "SAGE",
+    note: "Full abstracts, fast Crossref indexing and reliable open access detection." },
+  { id: "tf", name: "Taylor & Francis", tab: "Taylor &amp; Francis",
+    note: "Information, Communication & Society is read from OpenAlex, which carries the abstracts. Critical Studies in Media Communication is read from Crossref, where Taylor & Francis deposits no abstracts. With a date range, both are read from Crossref." },
+  { id: "oup", name: "Oxford University Press", tab: 'Oxford<span class="wide"> University Press</span>',
+    note: "The metadata is good, but abstracts are sometimes missing. These journals come out every two or three months, so new articles are less frequent." },
+  { id: "usc", name: "USC Annenberg", tab: 'USC<span class="wide"> Annenberg</span>',
+    note: "Self-published and open access. Crossref may cover this journal only in part." },
 ];
 
+/* The journals, in the order of the list. useOpenAlex: read from OpenAlex, which carries the abstracts. */
 const JOURNALS = [
   // SAGE
   {name:"New Media & Society",abbr:"NM&S",issn:"1461-4448",group:"sage"},
@@ -109,42 +153,40 @@ const JOURNALS = [
   // USC Annenberg
   {name:"Int'l Journal of Communication",abbr:"IJoC",issn:"1932-8036",group:"usc"},
 ];
+JOURNALS.forEach(function (j, i) { j.pos = i; });
 
-function getGroupColor(groupId){
-  const g=GROUPS.find(x=>x.id===groupId);
-  return g?g.color:"#666";
-}
+const SUBJECT = "Communication, Media Studies & Digital Culture";
 
-(function buildNav(){
-  const nav=document.getElementById("navMenu");
-  let html="",lastGroup="";
-  JOURNALS.forEach(j=>{
-    if(j.group!==lastGroup&&lastGroup!==""){
-      html+=`<span class="nav-sep">·</span>`;
-    }
-    lastGroup=j.group;
-    const id=j.issn.replace(/[^a-zA-Z0-9]/g,"");
-    const col=getGroupColor(j.group);
-    html+=`<a href="#j${id}" style="background:${col}">${j.abbr}</a>`;
-  });
-  nav.innerHTML=html;
-})();
+/* The choices of the filter Show. rows: the latest articles of each journal. days: a date range that ends today. */
+const SHOW = [
+  { key: "latest-5", label: "Latest 5", rows: 5 },
+  { key: "latest-10", label: "Latest 10", rows: 10 },
+  { key: "latest-15", label: "Latest 15", rows: 15 },
+  { key: "latest-20", label: "Latest 20", rows: 20 },
+  { key: "7d", label: "Last 7 days", days: 7 },
+  { key: "30d", label: "Last 30 days", days: 30 },
+  { key: "dates", label: "Dates" },
+];
 
-(function init(){
-  const end=new Date(),start=new Date();
-  start.setDate(start.getDate()-30);
-  document.getElementById("startDate").value=fmt(start);
-  document.getElementById("endDate").value=fmt(end);
-  fetchAll();
-})();
+const TABS = [{ id: "all", html: 'All<span class="wide"> journals</span>' }].concat(GROUPS.map(function (g) { return { id: g.id, html: g.tab }; }));
+const NUM = ["No", "One", "Two", "Three", "Four", "Five", "Six", "Seven", "Eight", "Nine", "Ten", "Eleven", "Twelve"];
+const MON = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
+const MONTHS = ["January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"];
+const WD = ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"];
 
-function toggleDateFilter(){
-  const show=document.getElementById("useDateFilter").checked;
-  document.getElementById("dateControls").classList.toggle("hidden",!show);
-}
+/* What is chosen on the page, and what was read. */
+const state = { tab: "all", journal: "all", access: "all", show: "latest-10", abstracts: "on", sort: "journal" };
+const store = { run: 0, loading: false, done: 0, items: [], status: {}, spec: null, readAt: null, problem: "" };
 
+function $(id) { return document.getElementById(id); }
+
+/* ---------- small helpers ---------- */
 function fmt(d){return d.toISOString().split("T")[0];}
 function stripHtml(s){return s?s.replace(/<[^>]*>/g,""):"";}
+function escHtml(s){
+  return String(s == null ? "" : s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;").replace(/'/g, "&#39;");
+}
+function plural(n, word) { return n + " " + word + (n === 1 ? "" : "s"); }
 
 function formatAuthors(authors){
   if(!authors||authors.length===0)return "Authors not available";
@@ -157,14 +199,25 @@ function formatAuthors(authors){
   return arr[0]+"; "+arr[1]+" et al.";
 }
 
-function formatPubDate(parts){
-  if(!parts||parts.length===0)return null;
-  const d=new Date(parts[0],(parts[1]||1)-1,parts[2]||1);
-  return d.toLocaleDateString("en-GB",{day:"numeric",month:"short",year:"numeric"});
+/* A date as the journal gives it: a day, a month or only a year. */
+function pubLabel(parts) {
+  if (!parts || !parts[0]) return "";
+  if (!parts[1]) return String(parts[0]);
+  if (!parts[2]) return MON[parts[1] - 1] + " " + parts[0];
+  return parts[2] + " " + MON[parts[1] - 1] + " " + parts[0];
+}
+function pubKey(parts) { return !parts || !parts[0] ? 0 : parts[0] * 10000 + (parts[1] || 1) * 100 + (parts[2] || 1); }
+function monthLabel(parts) {
+  if (!parts || !parts[0]) return "No date";
+  return parts[1] ? MONTHS[parts[1] - 1] + " " + parts[0] : String(parts[0]);
+}
+function dayText(iso) { const p = iso.split("-").map(Number); return p[2] + " " + MON[p[1] - 1] + " " + p[0]; }
+function readLabel(d) {
+  const two = function (n) { return (n < 10 ? "0" : "") + n; };
+  return WD[d.getDay()] + " " + d.getDate() + " " + MON[d.getMonth()] + " " + d.getFullYear() + " at " + two(d.getHours()) + ":" + two(d.getMinutes());
 }
 
-function escHtml(s){const div=document.createElement("div");div.textContent=s;return div.innerHTML;}
-
+/* ---------- reading the journals: Crossref, and OpenAlex where it carries the abstracts ---------- */
 async function fetchJournal(issn,rows,startDate,endDate,useDate){
   let url=`https://api.crossref.org/journals/${issn}/works?sort=published&order=desc&rows=${rows}&mailto=scholar-weekly@example.com`;
   if(useDate&&startDate&&endDate){
@@ -231,90 +284,271 @@ function parseOpenAlexResults(results){
   }).filter(a=>!/^book\s*(review|note)/i.test(a.title));
 }
 
-function renderCard(a,groupColor){
-  const pubDate=formatPubDate(a.published);
-  const titleHtml=a.url
-    ?`<a href="${escHtml(a.url)}" target="_blank" rel="noopener">${escHtml(a.title)}</a>`
-    :escHtml(a.title);
-  let metaParts=[];
-  if(a.isOA)metaParts.push('<span style="color:#8B2500;">★ Open Access</span>');
-  if(pubDate)metaParts.push(pubDate);
-  if(a.volume)metaParts.push("Vol. "+a.volume+(a.issue?", No. "+a.issue:""));
-  if(a.page)metaParts.push("pp. "+a.page);
-  if(a.doi)metaParts.push(`<a href="https://doi.org/${escHtml(a.doi)}" target="_blank" rel="noopener">DOI: ${escHtml(a.doi)}</a>`);
-  return`<div class="card" style="border-left-color:${groupColor}">
-    <div class="card-title">${titleHtml}</div>
-    <div class="card-authors">${escHtml(formatAuthors(a.authors))}</div>
-    ${a.abstract?`<div class="card-abstract">${escHtml(a.abstract)}${a.abstract.length>=320?"...":""}</div>`:""}
-    <div class="card-meta">${metaParts.join(" · ")}</div>
-  </div>`;
+/* What the filter Show asks for: the latest articles of each journal, or the articles of a date range. */
+function readSpec() {
+  const s = SHOW.filter(function (x) { return x.key === state.show; })[0];
+  if (s.rows) return { useDate: false, rows: s.rows, text: "The latest " + s.rows + " articles of each journal" };
+  let start, end;
+  if (s.days) {
+    const last = new Date(), first = new Date();
+    first.setDate(first.getDate() - s.days);
+    start = fmt(first); end = fmt(last);
+  } else {
+    start = $("startDate").value; end = $("endDate").value;
+    if (!start || !end || start > end) return null;
+  }
+  return { useDate: true, rows: 50, start: start, end: end, text: "Articles published from " + dayText(start) + " to " + dayText(end) + ", up to 50 for each journal" };
 }
 
-function renderSection(journal,articles,error){
-  const id=journal.issn.replace(/[^a-zA-Z0-9]/g,"");
-  const col=getGroupColor(journal.group);
-  let body="";
-  if(error)body=`<div class="error-box">Could not retrieve data. Crossref may be unavailable or this journal may not be fully indexed.</div>`;
-  else if(articles&&articles.length===0)body=`<div class="empty">No articles found.</div>`;
-  else if(articles)body=articles.map(a=>renderCard(a,col)).join("");
-  return`<div class="journal-section" id="j${id}">
-    <div class="journal-header">
-      <span class="journal-tag" style="background:${col}">${escHtml(journal.abbr)}</span>
-      <span class="journal-name">${escHtml(journal.name)}</span>
-    </div>${body}</div>`;
-}
+/* Reads the journals one after the other, and shows each of them as soon as it is read. */
+async function readAll() {
+  const spec = readSpec();
+  if (!spec) { store.problem = "Choose a first and a last date, with the first date before the last."; render(); return; }
+  const run = ++store.run;
+  store.problem = ""; store.spec = spec; store.loading = true; store.done = 0; store.items = []; store.status = {}; store.readAt = null;
+  render();
 
-function renderGroupHeader(group){
-  return`<div class="group-header"><span class="group-dot" style="background:${group.color}"></span>${escHtml(group.name)}</div><div class="group-note">${group.note}</div>`;
-}
-
-async function fetchAll(){
-  const btn=document.getElementById("fetchBtn"),resultsEl=document.getElementById("results"),countEl=document.getElementById("totalCount");
-  const rows=parseInt(document.getElementById("numArticles").value);
-  const useDate=document.getElementById("useDateFilter").checked;
-  const startDate=document.getElementById("startDate").value;
-  const endDate=document.getElementById("endDate").value;
-
-  btn.disabled=true;btn.textContent="Fetching...";countEl.textContent="";resultsEl.innerHTML="";
-  let totalArticles=0,html="",lastGroup="";
-
-  for(const j of JOURNALS){
-    if(j.group!==lastGroup){
-      const g=GROUPS.find(x=>x.id===j.group);
-      if(g)html+=renderGroupHeader(g);
-      lastGroup=j.group;
-    }
-
-    resultsEl.innerHTML=html+renderSection(j,null,false).replace("</div></div>",'<div class="loading">Fetching'+(j.useOpenAlex?' via OpenAlex':'')+'...</div></div></div>');
-    try{
-      let articles,source="";
-      if(j.useOpenAlex&&!useDate){
-        try{
-          articles=await fetchJournalOpenAlex(j.issn,j.eIssn||null,j.name,rows);
-          source="openalex";
-        }catch(oaErr){
-          console.warn("OpenAlex failed for "+j.abbr+", falling back to Crossref",oaErr);
-          articles=await fetchJournal(j.issn,rows,null,null,false);
-          source="crossref-fallback";
+  for (const j of JOURNALS) {
+    store.status[j.issn] = { state: "reading" };
+    render();
+    let result;
+    try {
+      let articles, fallback = false;
+      if (j.useOpenAlex && !spec.useDate) {
+        try {
+          articles = await fetchJournalOpenAlex(j.issn, j.eIssn || null, j.name, spec.rows);
+        } catch (oaErr) {
+          console.warn("OpenAlex failed for " + j.abbr + ", falling back to Crossref", oaErr);
+          articles = await fetchJournal(j.issn, spec.rows, null, null, false);
+          fallback = true;
         }
-      }else{
-        articles=await fetchJournal(j.issn,useDate?50:rows,useDate?startDate:null,useDate?endDate:null,useDate);
-        source="crossref";
+      } else {
+        articles = await fetchJournal(j.issn, spec.useDate ? 50 : spec.rows, spec.useDate ? spec.start : null, spec.useDate ? spec.end : null, spec.useDate);
       }
-      totalArticles+=articles.length;
-      let sectionHtml=renderSection(j,articles,false);
-      if(source==="crossref-fallback")sectionHtml=sectionHtml.replace("</div>",`<div style="font-size:0.75rem;color:var(--accent);font-style:italic;margin-top:-4px;margin-bottom:12px;">⚠ OpenAlex unavailable — showing Crossref data (abstracts may be missing)</div></div>`);
-      html+=sectionHtml;
-    }catch(err){
-      console.error("Error fetching "+j.issn,err);
-      html+=renderSection(j,null,true);
+      result = { state: "ok", articles: articles, fallback: fallback };
+    } catch (err) {
+      console.error("Error fetching " + j.issn, err);
+      result = { state: "error", articles: [] };
     }
-    resultsEl.innerHTML=html;
+    if (run !== store.run) return;   /* a newer reading has started: this one is dropped */
+    result.articles.forEach(function (a, i) { a.journal = j; a.order = i; store.items.push(a); });
+    store.status[j.issn] = { state: result.state, count: result.articles.length, fallback: result.fallback };
+    store.done++;
+    render();
   }
 
-  btn.disabled=false;btn.textContent="Fetch";
-  countEl.textContent=totalArticles+" article"+(totalArticles!==1?"s":"")+" found";
+  store.loading = false; store.readAt = new Date();
+  render();
 }
+
+/* ---------- drawing the page ---------- */
+function groupOf(id) { return GROUPS.filter(function (g) { return g.id === id; })[0]; }
+function journalsOfTab() { return JOURNALS.filter(function (j) { return state.tab === "all" || j.group === state.tab; }); }
+function statusOf(j) { return store.status[j.issn] || { state: "waiting" }; }
+
+function chips(el, options, current, pick) {
+  el.innerHTML = "";
+  options.forEach(function (o) {
+    const btn = document.createElement("button");
+    btn.type = "button";
+    btn.className = "chip-btn" + (current === o.key ? " active" : "");
+    btn.textContent = o.label;
+    if (o.title) btn.title = o.title;
+    btn.setAttribute("aria-pressed", current === o.key ? "true" : "false");
+    btn.setAttribute("data-fid", el.id + ":" + o.key);
+    btn.onclick = function () { pick(o.key); };
+    el.appendChild(btn);
+  });
+}
+
+function drawTop() {
+  const total = store.items.length;
+  const read = JOURNALS.filter(function (j) { return statusOf(j).state === "ok"; });
+  const failed = JOURNALS.filter(function (j) { return statusOf(j).state === "error"; });
+  const fell = JOURNALS.filter(function (j) { return statusOf(j).fallback; });
+  const abbrs = function (list) { return list.map(function (j) { return j.abbr; }).join(", "); };
+
+  if (store.loading) {
+    $("lead").innerHTML = "Reading the journals: <b>" + store.done + " of " + JOURNALS.length + "</b> done.";
+    $("note").textContent = SUBJECT + ". Reading from Crossref and OpenAlex.";
+  } else {
+    $("lead").innerHTML = total ? "<b>" + plural(total, "article") + "</b> from <b>" + plural(read.length, "journal") + "</b>." : "<b>No articles</b> to show.";
+    $("note").innerHTML = escHtml(SUBJECT + ". " + store.spec.text + ", read on " + readLabel(store.readAt) + " from Crossref and OpenAlex.") +
+      ' <button type="button" class="lnk" data-act="again" data-fid="again">Read again</button>';
+  }
+
+  const lines = [];
+  if (store.problem) lines.push(store.problem);
+  if (!store.loading && failed.length === JOURNALS.length) lines.push("No journal could be read. The page needs a connection to api.crossref.org and api.openalex.org, which some networks and previews block.");
+  else if (failed.length) lines.push("Could not be read: " + abbrs(failed) + ". Crossref may be unavailable, or the journal may not be fully indexed.");
+  if (fell.length) lines.push("OpenAlex was unavailable for " + abbrs(fell) + ", so that list comes from Crossref and abstracts may be missing.");
+  $("notice").hidden = !lines.length;
+  $("notice").innerHTML = lines.map(escHtml).join("<br>");
+}
+
+function drawTabs() {
+  $("tabs").innerHTML = TABS.map(function (t) {
+    const on = state.tab === t.id;
+    return '<button type="button" class="tab" role="tab" id="tab-' + t.id + '" aria-controls="panel" aria-selected="' + on + '" tabindex="' + (on ? 0 : -1) + '" data-tab="' + t.id + '" data-fid="tab:' + t.id + '">' + t.html + '</button>';
+  }).join("");
+  $("panel").setAttribute("aria-labelledby", "tab-" + state.tab);
+  $("panel").setAttribute("aria-busy", store.loading ? "true" : "false");
+
+  const inTab = journalsOfTab();
+  if (state.tab === "all") {
+    $("sec").textContent = "All journals: the latest articles, journal by journal";
+    $("cap").innerHTML = "<b>The long list, to browse.</b> " + escHtml(NUM[inTab.length] + " journals in communication, media studies and digital culture. Use the filters to narrow the list by journal and by access, and Show to change what is read. Each title opens the article on the publisher's page.");
+  } else {
+    const g = groupOf(state.tab);
+    $("sec").textContent = g.name + ": " + NUM[inTab.length].toLowerCase() + " " + (inTab.length === 1 ? "journal" : "journals");
+    $("cap").textContent = (inTab.length === 1 ? inTab[0].name + ". " : "") + g.note;
+  }
+}
+
+function drawFilters() {
+  const inTab = journalsOfTab();
+  $("row-journal").hidden = inTab.length < 2;   /* one journal only: nothing to choose */
+  chips($("f-journal"), [{ key: "all", label: "All" }].concat(inTab.map(function (j) { return { key: j.issn, label: j.abbr, title: j.name }; })), state.journal, function (key) { state.journal = key; render(); });
+  chips($("f-access"), [{ key: "all", label: "All" }, { key: "oa", label: "Open access" }], state.access, function (key) { state.access = key; render(); });
+  chips($("f-show"), SHOW, state.show, function (key) {
+    state.show = key;
+    if (key === "dates") { render(); return; }   /* the dates are read when Read these dates is pressed */
+    readAll();
+  });
+  chips($("f-abstracts"), [{ key: "on", label: "Shown" }, { key: "off", label: "Hidden" }], state.abstracts, function (key) { state.abstracts = key; render(); });
+  $("row-dates").hidden = state.show !== "dates";
+  $("sort").value = state.sort;
+}
+
+function groupRow(html) { return '<tr class="group"><td colspan="3">' + html + '</td></tr>'; }
+function noteRow(text) { return '<tr><td colspan="3"><div class="sub">' + escHtml(text) + '</div></td></tr>'; }
+function gnote(text) { return '<span class="gnote">' + escHtml(text) + '</span>'; }
+function message(text) { return '<div class="empty">' + escHtml(text) + '</div>'; }
+
+/* One article. named: the journal is written in the line, for the lists that are not grouped by journal. */
+function articleRow(a, named) {
+  const j = a.journal;
+  const safe = a.url && /^https?:\/\//i.test(a.url);
+  const title = safe ? '<a href="' + escHtml(a.url) + '" target="_blank" rel="noopener">' + escHtml(a.title) + '</a>' : escHtml(a.title);
+  const issue = [];
+  if (a.volume) issue.push("Vol. " + a.volume + (a.issue ? ", No. " + a.issue : ""));
+  if (a.page) issue.push("pp. " + a.page);
+  const doi = a.doi ? '<a class="lnk doi" href="https://doi.org/' + escHtml(a.doi) + '" target="_blank" rel="noopener">doi:' + escHtml(a.doi) + '</a>' : "";
+  const abs = state.abstracts === "on" && a.abstract ? '<div class="abs">' + escHtml(a.abstract) + (a.abstract.length >= 320 ? "…" : "") + '</div>' : "";
+  const date = pubLabel(a.published);
+
+  let ref = named ? '<div>' + escHtml(j.name) + '</div>' : "";
+  issue.forEach(function (text, i) { ref += '<div' + (named || i ? ' class="sub"' : '') + '>' + escHtml(text) + '</div>'; });
+  if (doi) ref += '<div class="sub">' + doi + '</div>';
+
+  return '<tr>' +
+    '<td><div class="main">' + title + '</div><div class="sub">' + escHtml(formatAuthors(a.authors)) + '</div>' + abs +
+      (named || issue.length ? '<div class="sub only-narrow">' + escHtml((named ? [j.abbr] : []).concat(issue).join(" · ")) + '</div>' : '') +
+      (doi ? '<div class="sub only-narrow">' + doi + '</div>' : '') + '</td>' +
+    '<td class="c-ref">' + ref + '</td>' +
+    '<td class="c-date">' + (date ? '<div>' + escHtml(date) + '</div>' : '') + (a.isOA ? '<div class="sub"><span class="tag">Open access</span></div>' : '') + '</td>' +
+    '</tr>';
+}
+
+function drawList() {
+  const shown = journalsOfTab().filter(function (j) { return state.journal === "all" || j.issn === state.journal; });
+  const items = store.items.filter(function (a) { return shown.indexOf(a.journal) >= 0 && (state.access === "all" || a.isOA); });
+  const named = shown.length > 1;
+  let body = "";
+
+  if (state.sort === "journal") {
+    shown.forEach(function (j) {
+      const st = statusOf(j);
+      const rows = items.filter(function (a) { return a.journal === j; });
+      if (st.state === "waiting") return;
+      if (st.state === "ok" && !rows.length && state.access !== "all") return;   /* nothing with open access here: the journal is left out */
+      const about = [];
+      if (state.tab === "all") about.push(groupOf(j.group).name);
+      if (st.state === "ok") about.push(plural(rows.length, "article"));
+      body += groupRow(escHtml(j.name) + (about.length ? gnote(about.join(" · ")) : ""));
+      if (st.state === "reading") body += noteRow("Reading" + (j.useOpenAlex && !store.spec.useDate ? " from OpenAlex" : "") + ".");
+      else if (st.state === "error") body += noteRow("Could not be read. Crossref may be unavailable, or this journal may not be fully indexed.");
+      else if (!rows.length) body += noteRow("No articles found.");
+      else body += rows.map(function (a) { return articleRow(a, false); }).join("");
+    });
+  } else if (state.sort === "date") {
+    const sorted = items.slice().sort(function (a, b) { return pubKey(b.published) - pubKey(a.published) || a.journal.pos - b.journal.pos || a.order - b.order; });
+    const perMonth = {};
+    sorted.forEach(function (a) { const m = monthLabel(a.published); perMonth[m] = (perMonth[m] || 0) + 1; });
+    let last = null;
+    sorted.forEach(function (a) {
+      const m = monthLabel(a.published);
+      if (m !== last) { body += groupRow(escHtml(m) + gnote(plural(perMonth[m], "article"))); last = m; }
+      body += articleRow(a, named);
+    });
+  } else {
+    body = items.slice().sort(function (a, b) { return a.title.localeCompare(b.title, "en", { sensitivity: "base" }) || a.journal.pos - b.journal.pos; })
+      .map(function (a) { return articleRow(a, named); }).join("");
+  }
+
+  if (!body) {
+    $("cards").innerHTML = message(store.loading ? "Reading the journals." : store.items.length ? "No articles match these filters." : "No articles to show.");
+  } else {
+    $("cards").innerHTML = '<table class="list"><thead><tr><th>Article</th><th class="c-ref">' + (state.sort !== "journal" && named ? "Journal" : "Reference") + '</th><th class="c-date">Published</th></tr></thead><tbody>' + body + '</tbody></table>';
+  }
+
+  const total = store.items.length;
+  $("count").innerHTML = !total ? "" : (items.length === total ? "<b>" + total + "</b> " + (total === 1 ? "article" : "articles") : "<b>" + items.length + "</b> of " + plural(total, "article")) + (store.loading ? " so far" : "");
+}
+
+/* Draws everything again. The button that had the focus keeps it, although the buttons are made anew. */
+function render(focus) {
+  const active = document.activeElement;
+  const keep = focus || (active && active.getAttribute ? active.getAttribute("data-fid") : null);
+  drawTop(); drawTabs(); drawFilters(); drawList();
+  if (keep) {
+    const el = document.querySelector('[data-fid="' + keep + '"]');
+    if (el && el !== document.activeElement) el.focus({ preventScroll: true });
+  }
+}
+
+function openTab(id, focus) {
+  if (!TABS.some(function (t) { return t.id === id; })) return;
+  state.tab = id; state.journal = "all";
+  if (history.replaceState) history.replaceState(null, "", id === "all" ? location.pathname + location.search : "#" + id);
+  render(focus ? "tab:" + id : null);
+}
+
+/* ---------- start ---------- */
+$("tabs").addEventListener("click", function (e) {
+  const tab = e.target.closest ? e.target.closest("[data-tab]") : null;
+  if (tab) openTab(tab.getAttribute("data-tab"), true);
+});
+$("tabs").addEventListener("keydown", function (e) {
+  const at = TABS.map(function (t) { return t.id; }).indexOf(state.tab);
+  let to = -1;
+  if (e.key === "ArrowRight") to = (at + 1) % TABS.length;
+  else if (e.key === "ArrowLeft") to = (at + TABS.length - 1) % TABS.length;
+  else if (e.key === "Home") to = 0;
+  else if (e.key === "End") to = TABS.length - 1;
+  if (to < 0) return;
+  e.preventDefault();
+  openTab(TABS[to].id, true);
+});
+$("note").addEventListener("click", function (e) {
+  if (e.target.getAttribute && e.target.getAttribute("data-act") === "again") readAll();
+});
+$("sort").addEventListener("change", function () { state.sort = this.value; render(); });
+$("readDates").addEventListener("click", function () { readAll(); });
+window.addEventListener("hashchange", function () {
+  const id = location.hash.replace("#", "") || "all";
+  if (id !== state.tab) openTab(id, false);
+});
+
+(function init() {
+  const end = new Date(), start = new Date();
+  start.setDate(start.getDate() - 30);
+  $("startDate").value = fmt(start);
+  $("endDate").value = fmt(end);
+  const id = location.hash.replace("#", "");
+  if (TABS.some(function (t) { return t.id === id; })) state.tab = id;
+  readAll();
+})();
 </script>
 </body>
 </html>
